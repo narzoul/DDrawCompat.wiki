@@ -14,6 +14,8 @@ DDrawCompat supports configuration since v0.4.0 and loads the following list of 
 
 **Note**: _exename_ is the name of the current executable file, without the .exe file extension. %PROGRAMDATA% and %LOCALAPPDATA% usually expand to "C:\\ProgramData" and "C:\\Users\\_username_\\AppData\\Local" respectively and may be hidden in File Explorer by default. If logging is enabled, the log file shows the fully expanded path of all configuration files.
 
+Configuration files are not created automatically, except for the overlay configuration, as detailed in the Overlay section below. Note that any files created by DDrawCompat (including the log file and the overlay configuration file) may be redirected to %LOCALAPPDATA%\\VirtualStore\\\<path-to-app\> if the application is running without elevated privileges and is installed under a protected Windows directory (e.g., under Program Files).
+
 ## Format and semantics
 
 All files are in text format similar to the INI file format, but without sections.
