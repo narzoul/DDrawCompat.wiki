@@ -224,18 +224,18 @@ Refer to the [DPI_AWARENESS_CONTEXT](https://learn.microsoft.com/en-us/windows/w
 
 ***
 
-### FontSmoothing
+### FontAntialiasing
 
-Allows enabling or disabling font smoothing. Some applications render text incorrectly when font smoothing is enabled.
+Allows enabling or disabling font antialiasing. Some applications render text incorrectly when font antialiasing is enabled.
 
-On startup, DDrawCompat automatically restores the font smoothing setting of the system from the registry, and prevents the application from changing the setting for the entire desktop. Instead, the font smoothing setting is applied only for the current application's windows.
+On startup, DDrawCompat automatically restores the font antialiasing setting of the system from the registry, and prevents the application from changing the setting for the entire desktop. Instead, the font antialiasing setting is applied only for the current application's windows.
 
-Font smoothing cannot be enabled for the application if it's disabled globally by the system.
+Font antialiasing cannot be enabled for the application if it's disabled globally by the system.
 
 **Possible values**:
 - `app`: Unforced. Use the system setting at startup and allow the application to change it.
-- `on`: Enable font smoothing for the application.
-- `off`: Disable font smoothing for the application.
+- `on`: Enable font antialiasing for the application.
+- `off`: Disable font antialiasing for the application.
 
 **Default**: `app`
 
