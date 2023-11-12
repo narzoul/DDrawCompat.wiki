@@ -1,6 +1,6 @@
 ## Configuration files
 
-DDrawCompat supports configuration since v0.4.0 and loads the following list of configuration files at startup:
+DDrawCompat supports configuration since v0.4.0 and loads the following list of configuration files on startup:
 1. **Global configuration**:  
 %PROGRAMDATA%\\DDrawCompat\\DDrawCompat.ini
 2. **User configuration**:  
@@ -32,7 +32,7 @@ A valid setting specification overrides any previous value of the same setting. 
 
 ## Overlay
 
-Some of the settings can also be changed in-game via an overlay. Use the hotkey specified by the ConfigHotkey setting (Shift+F11 by default) to open or close the overlay. The overlay appears centered on the screen and can be used in windowed mode also. Its position cannot be changed.
+Some of the settings can also be changed in-game via an overlay. Use the hotkey specified by the ConfigHotKey setting (Shift+F11 by default) to open or close the overlay. The overlay appears centered on the screen and can be used in windowed mode also. Its position cannot be changed.
 
 While the overlay is open, mouse input is redirected to a new cursor that can be used to control it. Keyboard input is not redirected and will continue to be passed on to the application.
 
@@ -42,13 +42,13 @@ The row under the mouse cursor is highlighted by a yellow rectangle. Clicking an
 
 The combo box dropdown can be opened by clicking on the box and can be closed by clicking outside the dropdown list. Clicking on any of the list elements immediately applies the new setting, without closing the dropdown list.
 
-The parameter values can be changed by clicking or holding the left mouse button on the left or right arrow of the scroll bar. Clicking on the thumb track (between the arrows) will make the thumb jump immediately to the cursor's position. Holding down the left mouse button on the thumb track will make the thumb follow the cursor. All changes are applied immediately. The parameter's current value can be seen in parentheses within the combo box.
+The parameter values can be changed by clicking or holding the left mouse button on the left or right arrow of the scroll bar. Clicking on the thumb track (between the arrows) will scroll towards the cursor's position by 5% of the total value range. Holding down the left mouse button on the thumb track will make the thumb follow the cursor. All changes are applied immediately. The parameter's current value can be seen in parentheses within the combo box.
 
 Note that the game should be continuously rendering in the background in order for any setting changes to be immediately visible. Visual glitches may occur when changing settings this way, possibly requiring an application restart to resolve.
 
 The "Export" button saves the current settings to the overlay configuration file. The previous contents of the file (including any manual modifications) are discarded. Only the settings that can be changed through the overlay are exported. If a setting has the same value as the one specified by the base configuration files (1-4), then it will be commented out in the exported file.
 
-The "Import" button reloads the settings from the overlay configuration file (loaded automatically on startup).
+The "Import" button reloads the settings from the overlay configuration file, which is also automatically loaded on startup.
 
 The "Reset all" button resets all settings to their base value, i.e., the value obtained from the base configuration files (1-4).
 
@@ -58,11 +58,12 @@ The "Close" button or the "X" button closes the overlay. All changes are kept wh
 
 ## Settings
 
-The following section shows the available setting names, descriptions, possible values and default values. If a possible value allows a parameter to be specified, then the permitted range of parameter values is shown as (_M_.._N_).
+The following section shows the available setting names, descriptions, possible values and default values. If a possible value allows a parameter to be specified, then the name of the parameter, the permitted range of its values and its default value is shown respectively as (_Name_: min..max | default).
 
 ***
 
 ### AlignSysMemSurfaces
+
 Aligns most system memory surfaces on a 32-byte boundary, which can improve performance when copying the surface between system and video memory. This option can be disabled mainly because some ancient drivers are known to be buggy and suffer a massive performance hit instead.
 
 **Possible values**:
@@ -74,9 +75,10 @@ Aligns most system memory surfaces on a 32-byte boundary, which can improve perf
 ***
 
 ### AlternatePixelCenter
+
 Direct3D 9 and older versions have the (0, 0) pixel coordinate at the center of the top-left pixel instead of at the top-left corner of it. Therefore, applications should shift their vertex coordinates by a half pixel when trying to render a textured quad with perfect 1:1 texel-to-pixel mapping. Refer to the [Directly Mapping Texels to Pixels (Direct3D 9)](https://learn.microsoft.com/en-us/windows/win32/direct3d9/directly-mapping-texels-to-pixels) article of the Windows API documentation for details.
 
-Unfortunately, many old applications didn't get this right, causing various display glitches, such as horizontal or vertical lines around sprite edges, or hard to read text. Resolution scaling, antialiasing and texture filtering overrides can make this issue worse. Enabling this setting may correct some of these glitches.
+Unfortunately, many old applications didn't get this right, causing various display glitches, such as horizontal or vertical lines around sprite edges or at the edges of the screen, or hard to read text. Resolution scaling, antialiasing and texture filtering overrides can make this issue worse. Enabling this setting may correct some of these glitches.
 
 **Possible values**:
 - `on`
@@ -87,10 +89,12 @@ Unfortunately, many old applications didn't get this right, causing various disp
 ***
 
 ### AltTabFix
+
 May help in some cases where the application doesn't correctly restore its resources after alt-tabbing, usually resulting in missing objects or textures.
 
 **Possible values**:
 - `keepvidmem`: Prevent the application from losing video memory surfaces when minimizing from fullscreen mode.
+- `keepvidmemnp`: Same as `keepvidmem`, except the primary surface is lost.
 - `off`
 
 **Default**: `off`
@@ -98,17 +102,18 @@ May help in some cases where the application doesn't correctly restore its resou
 ***
 
 ### Antialiasing
+
 Forces multisample antialiasing (MSAA) on Direct3D rendered content. May introduce visual glitches.
 
-All values (except "off") allow a parameter value between 0 and 7 to select a quality level. The meaning of the quality levels is driver-specific and generally not well documented. The maximum quality level for each sample count is also driver dependent, but setting a higher value will automatically use the maximum supported value instead. Selecting an unsupported sample count will also fall back to using the highest supported sample count. Check the log file to see the sample counts and their respective maximum quality levels supported by the driver, e.g.: "Supported MSAA modes: msaa(7), msaa2x(4), msaa4x(2), msaa8x(2)". The default quality level is 7.
+All values (except `off`) allow a parameter value between 0 and 7 to select a quality level. The meaning of the quality levels is driver-specific and generally not well documented. The maximum quality level for each sample count is also driver dependent, but setting a higher value will automatically use the maximum supported value instead. Selecting an unsupported sample count will also fall back to using the highest supported sample count. Check the log file to see the sample counts and their respective maximum quality levels supported by the driver, e.g.: "Supported MSAA modes: msaa(7), msaa2x(4), msaa4x(2), msaa8x(2)".
 
-Not all drivers support downsampling multisampled depth buffers. This prevents accessing such depth buffers via the CPU, possibly causing display issues in some games. If CPU access is requested in such a case, the following message will appear in the log file: "Warning: Resolving multisampled depth buffers is not supported by the GPU. Disable antialiasing if experiencing visual glitches". Try using a higher ResolutionScale setting instead of antialiasing in this case.
+Not all drivers support downsampling multisampled depth buffers. This prevents accessing such depth buffers via the CPU or copying it to another depth buffer via the GPU, possibly causing display issues in some games. If such an access is requested without proper support, the following message will appear in the log file: "Warning: Resolving multisampled depth buffers is not supported by the GPU driver. Disable antialiasing if experiencing visual glitches". Try using a higher ResolutionScale setting instead of antialiasing in this case.
 
 **Possible values**:
-- `msaa`(0..7): Enable MSAA with a driver-specific sample count, depending on the quality level specified by the parameter.
-- `msaa2x`(0..7): Enable MSAA with 2 samples and the quality level specified by the parameter.
-- `msaa4x`(0..7): Enable MSAA with 4 samples and the quality level specified by the parameter.
-- `msaa8x`(0..7): Enable MSAA with 8 samples and the quality level specified by the parameter.
+- `msaa`(_Quality_: 0..7 | 7): Enable MSAA with a driver-specific sample count, depending on the quality level specified by the parameter.
+- `msaa2x`(_Quality_: 0..7 | 7): Enable MSAA with 2 samples and the quality level specified by the parameter.
+- `msaa4x`(_Quality_: 0..7 | 7): Enable MSAA with 4 samples and the quality level specified by the parameter.
+- `msaa8x`(_Quality_: 0..7 | 7): Enable MSAA with 8 samples and the quality level specified by the parameter.
 - `off`: Disable MSAA.
 
 **Default**: `off`
@@ -116,6 +121,7 @@ Not all drivers support downsampling multisampled depth buffers. This prevents a
 ***
 
 ### BltFilter
+
 Specifies the scaling filter to be used by DirectDraw when stretching or shrinking 2D images on the GPU. CPU scaling always uses point filtering.
 
 **Possible values**:
@@ -126,17 +132,61 @@ Specifies the scaling filter to be used by DirectDraw when stretching or shrinki
 
 ***
 
-### ConfigHotkey
+### ColorKeyMethod
+
+Overrides the method used for texture color keying.
+
+**Possible values**:
+- `auto`: Use `native` if supported by the GPU driver, otherwise use `alphatest(1)`.
+- `none`: Disable texture color keying. Mainly useful for debugging purposes.
+- `native`: Use the GPU driver's native method. Currently, D3D9On12 does not support texture color keying natively.
+- `alphatest`(_AlphaRef_: 1..255 | 1): Convert color keyed textures to an ARGB format, and perform alpha testing on the alpha value after texture filtering. Discard the pixel if the alpha value is less than _AlphaRef_.
+
+**Default**: `off`
+
+***
+
+### ConfigHotKey
 
 Specifies the hotkey for opening and closing the configuration overlay.
 
 Possible values include most of the VK_* constants specified on the [Virtual-Key Codes](https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes) article of the Windows API documentation. Use the name of the VK_* constant without the VK_ prefix (e.g. `tab` instead of `VK_TAB`). Alphanumeric characters (A-Z and 0-9) can be specified as-is. Mouse buttons are not supported.
 
 VK_SHIFT, VK_CONTROL, VK_MENU and their left- and right-hand variants are considered modifier keys. A non-modifier key is always required, and can optionally be prefixed by one or more modifier keys, using plus (`+`) as a separator character. For example, `shift+menu+c` is a valid hotkey.
+`menu` can also be specified as `alt`, and `control` can also be specified as `ctrl`.
 
 Set to `none` or an empty value to disable the hotkey.
 
 **Default**: `shift+f11`
+
+***
+
+### ConfigRows
+
+List of settings that are shown in the configuration overlay.
+
+Settings that can't be modified via the overlay can also be specified. They will simply show their current values (grayed out) with no controls to change them.
+
+The order of elements in the list also specifies the display order.
+
+**Possible values**:
+- `allro`: Add all read-only (non-modifiable) settings to the overlay.
+- `allrw`: Add all read-write (modifiable) settings to the overlay.
+- _SettingName_: Add the specified setting to the overlay. If it was already added (e.g. by one of the groups above), then it's only repositioned.
+
+**Default**: `allrw, allro`
+
+***
+
+### ConfigTransparency
+
+Sets the amount of transparency for the configuration overlay.
+
+**Possible values**:
+- `off`: The overlay is fully opaque.
+- `alpha`(_Alpha_: 25..100 | 90): The overlay's opacity is set to _Alpha_ percent.
+
+**Default**: `alpha(90)`
 
 ***
 
@@ -146,9 +196,56 @@ Specifies the list of logical CPU cores that the process can be scheduled on. Ma
 
 **Possible values**:
 - `all`: Enable scheduling on all logical CPU cores.
-- _N_: Enable scheduling on the logical CPU core identified by _N_, which is an integer between 1 and the number of logical CPU cores in the system. The maximum supported value for _N_ is 32, even if the system has more cores. Multiple values are allowed.
+- _N_: Enable scheduling on the logical CPU core identified by _N_, which is an integer between 1 and the number of logical CPU cores in the system. The maximum supported value for _N_ is 32, even if the system has more cores.
 
 **Default**: `1`
+
+***
+
+### CpuAffinityRotation
+
+Enables rotation of the logical CPU cores selected by the CpuAffinity setting between physical cores with similar performance characteristics (i.e., P-cores to P-cores and E-cores to E-cores).
+
+The rotation is performed approximately 10 times per second.
+
+This can help keep the heat output more even across CPU cores.
+
+**Possible values**:
+- `on`: Enable rotation.
+- `off`: Disable rotation.
+
+**Default**: `on`
+
+***
+
+### CrashDump
+
+Allows automatic creation of a crash dump when the application encounters an unhandled exception.
+
+The dump file has the same name as the log file, but with a .dmp extension instead of .log.
+
+This setting is intended for developers for debugging purposes.
+
+**Possible values**:
+- `off`: Disable crash dumps.
+- `mini`: Enable mini dumps.
+- `full`: Enable full dumps.
+
+**Default**: `off`
+
+***
+
+### DepthFormat
+
+Overrides the depth buffer format used by Direct3D applications. If the selected format is not supported, the next best format is used.
+
+**Possible values**:
+- `app`: Unforced. Allow the application to choose the depth format.
+- `16`: Force 16-bit depth buffers.
+- `24`: Force 24-bit depth buffers.
+- `32`: Force 32-bit depth buffers.
+
+**Default**: `app`
 
 ***
 
@@ -166,13 +263,41 @@ Color depth to emulate when the application is in windowed mode. Useful for some
 
 ***
 
+### DesktopResolution
+
+Display resolution to set or emulate when the application is in windowed mode. Useful for some applications that require a specific resolution to be set prior to startup.
+
+**Possible values**:
+- `desktop`: Use the current desktop resolution.
+- _W_`x`_H_: Use the resolution specified by the integers _W_ (width) and _H_ (height), e.g. `1920x1080`. If DisplayResolution is set to `app`, then the specified value must be supported by the display. Otherwise, the resolution is only emulated, and any resolution specified by the SupportedResolutions setting is allowed.
+
+**Default**: `desktop`
+
+***
+
+### DisplayAspectRatio
+
+Overrides the display aspect ratio when DisplayResolution is not set to `app`.
+
+**Possible values**:
+- `app`: Use the application's internal resolution as the aspect ratio. This keeps the image evenly stretched in the horizontal and vertical direction, but pads the edges of the screen with black borders.
+- `display`: Use the display resolution as the aspect ratio. This fills the entire screen, but the image may be stretched disproportionately more in the horizontal or vertical direction.
+- _N_`:`_M_: Use a custom aspect ratio as specified by the two integers between 1 and 65535, e.g. `4:3`.
+
+**Default**: `app`
+
+***
+
 ### DisplayFilter
 
-Specifies the scaling filter to use when the internal display resolution set by the application doesn't match the resolution forced by the DisplayResolution setting. Scaling is always performed with 1:1 pixel aspect ratio, possibly leaving black bars on the sides of the screen.
+Specifies the scaling filter to use when the internal display resolution set by the application doesn't match the resolution forced by the DisplayResolution setting.
 
 **Possible values**:
 - `point`: Use point filtering, i.e., simple pixel duplication/decimation.
-- `bilinear`(0..100): Use bilinear filtering with the blur factor specified by the parameter. 0 is the least blurry, equivalent to [pixel mixing](https://entropymine.com/imageworsener/pixelmixing/). 100 is the blurriest, equivalent to the usual interpretation of bilinear filtering. The default parameter value is 0.
+- `bilinear`(_Blur_: 0..100 | 0): Use bilinear filtering with the blur factor specified by the parameter. 0 is the least blurry, equivalent to [pixel mixing](https://entropymine.com/imageworsener/pixelmixing/). 100 is the blurriest, equivalent to the usual interpretation of bilinear filtering. The default parameter value is 0.
+- `bicubic`(_Blur_: 0..100 | 0): Use a [Mitchell-Netravali filter](https://en.wikipedia.org/wiki/Mitchell%E2%80%93Netravali_filters) satisfying B + 2C = 1, with B = _Blur_ / 100.
+- `lanczos`(_Lobes_: 2..4 | 2): Use a [Lanczos filter](https://en.wikipedia.org/wiki/Lanczos_resampling) with the specified number of lobes on each side (for a total of 2 * _Lobes_ - 1 due to symmetry).
+- `spline`(_Lobes_: 2..4 | 2): Use a spline based filter as defined by [Panorama Tools](https://sourceforge.net/projects/panotools/). The _Lobes_ parameter selects between Spline16, Spline36 and Spline64. See also: http://avisynth.nl/index.php/Resize#Spline_based_resizers
 
 **Default**: `bilinear(0)`
 
@@ -206,21 +331,27 @@ Allows forcing a specific resolution for the display.
 
 ### DpiAwareness
 
-Allows overriding the DPI scaling mode of the application. The specified value may fail to be applied if the compatibility settings of the executable also specify an override for the DPI scaling mode.
-
-DDrawCompat does not support the various automatic DPI scalings performed by the system, so changing the default may cause problems, especially in fullscreen mode, but it may work for some windowed applications.
+Allows overriding the DPI scaling mode of the application.
 
 Refer to the [DPI_AWARENESS_CONTEXT](https://learn.microsoft.com/en-us/windows/win32/hidpi/dpi-awareness-context) article of the Windows API documentation for details.
+
+Using a DPI unaware mode can make windowed applications easier to see on high DPI displays, and can fix oversized dialog boxes in fullscreen mode. However, it can also introduce some problems (see known issues below).
 
 **Possible values**:
 - `app`: Unforced. Use the setting specified by the system.
 - `unaware`: DPI unaware.
 - `system`: System DPI aware.
-- `permonitor`: Per monitor DPI aware.
-- `permonitorv2`: Per monitor DPI aware v2.
-- `gdiscaled`: DPI unaware with improved quality of GDI-based content.
+- `permonitor`: Per monitor DPI aware. Requires Windows 8.1 or newer.
+- `permonitorv2`: Per monitor DPI aware v2. Requires Windows 10 v1703 or newer.
+- `gdiscaled`: DPI unaware with improved quality of GDI-based content. Requires Windows 10 v1703 or newer. Currently not supported.
 
 **Default**: `permonitor`
+
+**Known issues:**
+- The specified value will fail to be applied if the compatibility settings of the executable file also specify an override for high DPI scaling. Check the logs to see if the DpiAwareness override was applied successfully.
+- The DPI scaling override accessible from the Compatibility tab of the executable's Properties dialog may incorrectly show that no override is active. This can happen if multiple overrides have been added to the registry, e.g. when DirectDraw automatically adds the HIGHDPIAWARE flag to an executable which already had a different override added. (This automatic addition is blocked since DDrawCompat v0.5.0). To fix this, set any override in the dialog, apply the changes, then remove the override and apply the changes again. This should clear the conflicting flags from the registry.
+- Prior to Windows 10 v1607, DPI unaware borderless fullscreen applications may be scaled twice: once by DisplayFilter up to the virtualized (96 DPI) resolution, and a second time by Windows to the full display resolution. Exclusive fullscreen mode is scaled by DisplayFilter only.
+- The cursor cannot be accurately constrained in DPI unaware mode on high DPI displays. This is a bug in Windows. The cursor may leave the constrained area by 1 pixel, possibly allowing a fullscreen application to be minimized by clicking outside the fullscreen window area. Currently, DDrawCompat works around this issue by constraining the cursor by 1 more pixel than necessary, but this may break some features that rely on having the cursor at the very edge of the screen, such as edge-scrolling in some games. Also, the cursor may be "twitchy" while being moved near the edges of the screen, or while the configuration overlay is open.
 
 ***
 
@@ -259,15 +390,13 @@ This setting does the same thing as my standalone project with the same name ([F
 
 ### FpsLimiter
 
-Attempts to limit the frame rate of the application, which could be used to slow down some games that are running too fast or have e.g. physics issues at high frame rates.
-
-The parameter value is in frames per second and defaults to 60.
+Attempts to limit the frame rate of the application, which could be used to slow down some games that are running too fast or have e.g. physics issues at high frame rates. It can also help conserve system resources.
 
 **Possible values**:
 - `off`: Do not limit the frame rate.
-- `flipstart`(10..200): Limit frame rate by inserting a delay before presenting frames. May have higher input latency, but better compatibility than the `flipend` option. Only works with fullscreen applications that use page flipping for presentation.
-- `flipend`(10..200): Limit frame rate by inserting a delay after presenting frames. Only works with fullscreen applications that use page flipping for presentation.
-- `msgloop`(10..200): Limit frame rate by extending the message loop with additional waiting and processing of messages. Attempts to detect frames by catching updates to the primary surface outside of window procedures. May work for applications that render directly to the primary surface without page flipping. It might also allow the cursor to have an independent, unrestricted frame rate.
+- `flipstart`(_MaxFPS_: 10..200 | 60): Limit frame rate by inserting a delay before presenting frames. May have higher input latency, but better compatibility than the `flipend` option. Only works with fullscreen applications that use page flipping for presentation.
+- `flipend`(_MaxFPS_: 10..200 | 60): Limit frame rate by inserting a delay after presenting frames. Only works with fullscreen applications that use page flipping for presentation.
+- `msgloop`(_MaxFPS_: 10..200 | 60): Limit frame rate by extending the message loop with additional waiting and processing of messages. Attempts to detect frames by catching updates to the primary surface outside of window procedures. May work for applications that render directly to the primary surface without page flipping. It might also allow the cursor to have an independent, unrestricted frame rate.
 
 **Default**: `off`
 
@@ -278,7 +407,7 @@ The parameter value is in frames per second and defaults to 60.
 Allows choosing the presentation mode for fullscreen applications.
 
 **Possible values**:
-- `borderless`: Use a borderless window that covers the entire screen. Likely has better support for screen recording and faster alt-tabbing.
+- `borderless`: Use a borderless window that covers the entire screen. Likely has better support for screen recording and faster alt-tabbing. Requires Windows 8 or newer.
 - `exclusive`: Enable exclusive fullscreen mode. Known to cause crashes when NVIDIA G-Sync is enabled.
 
 **Default**: `borderless`
@@ -300,19 +429,19 @@ Allows overriding the verbosity of DDrawCompat's logs.
 
 ### PalettizedTextures
 
-Enables emulation of palettized textures, which is not supported natively by modern GPUs, and may be required by a few games. Converts palettized textures to 32-bit ARGB format. Mipmapping is currently not supported.
+Enables emulation of palettized textures, which is not supported natively by modern GPUs, and may be required by a few games. Converts palettized textures to 32-bit ARGB format. Mipmapping is currently not supported for palettized textures, which may cause some games to crash.
 
 **Possible values**:
 - `on`
 - `off`
 
-**Default**: `on`
+**Default**: `off`
 
 ***
 
 ### RemoveBorders
 
-Removes window borders, which are sometimes unintentionally displayed in fullscreen games.
+Removes window borders, which are sometimes unintentionally displayed in fullscreen games, and can also cause mouse clicks or window contents to be offset.
 
 **Possible values**:
 - `on`: Remove window borders.
@@ -324,12 +453,19 @@ Removes window borders, which are sometimes unintentionally displayed in fullscr
 
 ### RenderColorDepth
 
-Allows overriding the color depth used for Direct3D rendered content. 32-bit rendering can decrease color banding.
+Allows overriding the color depth used for Direct3D rendered content. 32-bit rendering or dithering can decrease color banding.
+
+The values ending with d8 or d10 are dithered using [ordered dithering](https://en.wikipedia.org/wiki/Ordered_dithering) as a post-processing effect after DisplayFilter is applied. Other values are not dithered.
 
 **Possible values**:
-- `app`: Allow the application to set the color depth for rendering.
-- `16`: Use 16-bit color depth for rendering.
-- `32`: Use 32-bit color depth for rendering.
+- `app`: Render at the application's selected color depth.
+- `appd8`: Render at 8 bits per channel, then dither to the application's selected color depth (if it's lower).
+- `appd10`: Render at 10 bits per channel, then dither to the application's selected color depth.
+- `16`: Render at 5:6:5 bits per channel.
+- `16d8`: Render at 8 bits per channel, then dither to 5:6:5 bits per channel.
+- `16d10`: Render at 10 bits per channel, then dither to 5:6:5 bits per channel.
+- `32`: Render at 8 bits per channel.
+- `32d10`: Render at 10 bits per channel, then dither to 8 bits per channel.
 
 ***
 
@@ -341,12 +477,10 @@ Note that setting a very high resolution can result in a significant performance
 
 The maximum allowed resolution depends on the GPU's texture size limit.
 
-The default parameter value is 1 in all cases.
-
 **Possible values**:
-- `app`(1..16): Use the integer scale factor specified by the parameter.
-- `display`(-16..16): Use the ratio of the actual and emulated display resolutions as the base scale factor, and multiply it by the absolute parameter value. If the parameter is positive, the final scale factor is rounded up to the nearest integer, which can reduce the amount of visual glitches. If the parameter is 0, the final scale factor is set to 1.
-- _W_`x`_H_: Use the ratio of the specified resolution value (e.g. `1920x1080`) and the emulated display resolution as the base scale factor, and multiply it by the absolute parameter value. If the parameter is positive, the final scale factor is rounded up to the nearest integer, which can reduce the amount of visual glitches. If the parameter is 0, the final scale factor is set to 1.
+- `app`(_Multiplier_: 1..16 | 1): Use the integer scale factor specified by the parameter.
+- `display`(_Multiplier_: -16..16 | 1): Use the ratio of the actual display resolution (possibly adjusted by DisplayAspectRatio) and the emulated display resolution as the base scale factor, and multiply it by the absolute parameter value. If the parameter is positive, the final scale factor is rounded up to the nearest integer, which can reduce the amount of visual glitches. If the parameter is 0, scaling is disabled.
+- _W_`x`_H_(_Multiplier_: -16..16 | 1): Use the ratio of the specified resolution value, e.g. `1920x1080` (possibly adjusted by DisplayAspectRatio) and the emulated display resolution as the base scale factor, and multiply it by the absolute parameter value. If the parameter is positive, the final scale factor is rounded up to the nearest integer, which can reduce the amount of visual glitches. If the parameter is 0, scaling is disabled.
 
 **Default**: `app(1)`
 
@@ -376,7 +510,7 @@ The default setting replaces the Ramp device with the RGB device, since the Ramp
 
 **Possible values**:
 - `app`: Allow the application to select the device type.
-- `hal`: Replace software devices with a hardware-accelerated (HAL) device. This may allow the use of settings such as Antialiasing, ResolutionScale and TextureFilter. Not supported for applications rendering in 8-bit color depth.
+- `hal`: Replace software devices with a hardware-accelerated (HAL) device. This may allow the use of settings such as Antialiasing, ResolutionScale and TextureFilter. Not supported for applications rendering in 8-bit (palettized) color depth.
 - `ref`: Replace software devices with the Reference Rasterizer (for debugging purposes). Requires a copy of d3dref.dll, which can be obtained e.g. from the DirectX 7 SDK.
 - `rgb`: Replace software devices with the RGB device.
 
@@ -396,7 +530,7 @@ Sprite detection only works with software vertex processing.
 - `off`: Disable sprite detection.
 - `point`: Detect point filtered polygons with identical Z coordinates as sprites.
 - `zconst`: Detect all polygons with identical Z coordinates as sprites.
-- `zmax`(0..100): Detect polygons with identical Z coordinates less than or equal to a certain threshold as sprites. The threshold is the parameter value divided by 100.
+- `zmax`(_ZMax_: 0..100 | 0): Detect polygons with identical Z coordinates less than or equal to a certain threshold as sprites. The threshold is the parameter value divided by 100.
 
 **Default**: `off`
 
@@ -422,10 +556,143 @@ Applies adjustments to the texture coordinates or texture sampling method of spr
 **Possible values**:
 - `app`: No adjustments are applied.
 - `clamp`: Clamp texture samples inside the texture boundary if the vertices' texture coordinates are within the texture boundary or less than 1 texel outside of it.
-- `clampall`: Clamp all texture samples inside the texture boundary. Faster but less accurate than `clamp`.
-- `round`(-50..50): Round texture coordinates to the nearest texel boundary after adding an offset to both components. The offset is the parameter value divided by 100 in texels.
+- `clampall`: Clamp all texture samples inside the texture boundary. Faster than `clamp`, but may break some effects, e.g. texture mirroring or tiling.
+- `round`(_Offset_: -50..50 | 0): Round texture coordinates to the nearest texel boundary after adding an offset to both components. The offset is the parameter value divided by 100, in texels.
 
 **Default**: `app`
+
+***
+
+### StatsAggregateTime
+
+Number of seconds over which aggregate statistics (average, min, max) are calculated for the stats overlay.
+
+Must be an integer value between 1 and 60.
+
+**Default**: `3`
+
+***
+
+### StatsColumns
+
+Specifies the columns to display in the stats overlay.
+
+**Possible values**:
+- `label`: Add a column with the names of the stats in each row.
+- `cur`: Add a column for the current value (averaged over the last update interval, see StatsUpdateRate)
+- `avg`: Add a column for the average value (averaged over the last StatsAggregateTime seconds)
+- `min`: Add a column for the minimum value (during the last StatsAggregateTime seconds)
+- `max`: Add a column for the maximum value (during the last StatsAggregateTime seconds)
+
+**Default**: `label, cur, avg, min, max`
+
+***
+
+### StatsHotKey
+
+Specifies the hotkey for opening and closing the stats overlay.
+
+See the description of ConfigHotKey for the format of the value.
+
+**Default**: `shift+f12`
+
+***
+
+### StatsPosX
+
+Specifies the horizontal position of the stats overlay.
+
+**Possible values**:
+- `left`: Use the leftmost position.
+- `center`: Center the overlay horizontally.
+- `right`: Use the rightmost position.
+- `custom`(_Position_: 0..100 | 100): Position the overlay between the leftmost (0) and rightmost (100) positions according to the parameter.
+
+**Default**: `right`
+
+***
+
+### StatsPosY
+
+Specifies the vertical position of the stats overlay.
+
+**Possible values**:
+- `top`: Use the topmost position.
+- `center`: Center the overlay vertically.
+- `bottom`: Use the bottommost position.
+- `custom`(_Position_: 0..100 | 0): Position the overlay between the topmost (0) and bottommost (100) positions according to the parameter.
+
+**Default**: `top`
+
+***
+
+### StatsRows
+
+Specifies the rows to display in the stats overlay.
+
+**Possible values**:
+- `label`: Add a row with the names of the columns.
+- `presentcount`, `flipcount`, `blitcount`, `lockcount`: Number of present/flip/blit/lock events.
+- `presenttime`, `fliptime`, `blittime`, `locktime`: Milliseconds between present/flip/blit/lock events.
+- `presentrate`, `fliprate`, `blitrate`, `lockrate`: 1000 divided by the corresponding time stat above (after aggregation).
+- `ddiusage`: Percentage of CPU time spent in the user mode DDI (display driver interface).
+- `gdiobjects`: Number of GDI object handles in use. May be used for detecting GDI resource leaks. Bad things happen if this gets close to ~10000.
+- `debug`: Information useful for debugging (total number of present events, stat updates, and a timestamp). Columns are ignored.
+
+The "events" referenced above are:
+- present: A new frame is displayed.
+- flip: A full frame is ready to be displayed.
+- blit: A subrectangle of the currently displayed frame is updated.
+- lock: The currently displayed frame is locked for direct CPU writes.
+
+**Default**: `label, presentrate, fliprate, blitcount, lockcount, ddiusage`
+
+***
+
+### StatsTransparency
+
+Sets the amount of transparency for the stats overlay.
+
+**Possible values**:
+- `off`: The overlay is fully opaque.
+- `alpha`(_Alpha_: 25..100 | 75): The overlay's opacity is set to _Alpha_ percent.
+
+**Default**: `alpha(75)`
+
+***
+
+### StatsUpdateRate
+
+Number of updates per second for the stats overlay.
+
+Must be an integer value between 1 and 10.
+
+**Default**: `5`
+
+***
+
+### SupportedDepthFormats
+
+Overrides the list of depth buffer formats that can be used by the application.
+
+For details of the values starting with a capital letter, see: [D3DFORMAT - Buffer Formats](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dformat#buffer-formats)
+
+**Possible values**:
+- `D32`
+- `D15S1`
+- `D24S8`
+- `D24X8`
+- `D16`
+- `S1D15`
+- `S8D24`
+- `X8D24`
+- `15`: Allow `D15S1` and `S1D15`.
+- `16`: Allow `D16`.
+- `24`: Allow `D24S8`, `D24X8`, `S8D24` and `X8D24`.
+- `32`: Allow `D32`.
+- `all`: Allow all formats.
+
+**Default**: `all`
 
 ***
 
@@ -435,13 +702,59 @@ Overrides the list of supported resolutions. Affects both the resolutions report
 
 This can be useful for applications that can't handle too many supported resolutions, or that require support for resolutions not natively supported by the display. The latter also requires using the DisplayResolution setting to force a natively supported resolution.
 
-Multiple values are allowed.
-
 **Possible values**:
 - `native`: Include all natively supported resolutions.
 - _W_`x`_H_: Include the resolution specified by the integers _W_ (width) and _H_ (height), e.g. `1920x1080`.
 
 **Default**: `native, 640x480, 800x600, 1024x768`
+
+***
+
+### SupportedTextureFormats
+
+Overrides the list of texture formats that can be used by the application. Some applications may crash when too many formats are available.
+
+For details of the values starting with a capital letter, see: [D3DFORMAT](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dformat)
+
+**Possible values**:
+- `R8G8B8`
+- `A8R8G8B8`
+- `X8R8G8B8`
+- `R5G6B5`
+- `X1R5G5B5`
+- `A1R5G5B5`
+- `A4R4G4B4`
+- `R3G3B2`
+- `A8`
+- `A8R3G3B2`
+- `X4R4G4B4`
+- `A8P8`
+- `P8`
+- `L8`
+- `A8L8`
+- `A4L4`
+- `V8U8`
+- `L6V5U5`
+- `X8L8V8U8`
+- _FourCC code_: Allow the specified FourCC code, e.g. `DXT5`.
+- `argb`: Allow `A8R8G8B8`, `A1R5G5B5` and `A4R4G4B4`.
+- `bump`: Allow `V8U8`, `L6V5U5` and `X8L8V8U8`.
+- `dxt`: Allow all DXTn FourCCs: `DXT1`, `DXT2`, `DXT3`, `DXT4`, `DXT5`.
+- `lum`: Allow `L8`, `A8L8` and `A4L4`.
+- `rgb`: Allow `X8R8G8B8`, `R5G6B5`, `X1R5G5B5` and `X4R4G4B4`.
+- `all`: Allow all formats.
+
+**Default**: `all`
+
+***
+
+### TerminateHotKey
+
+Specifies a hotkey that can be used for forcefully terminating the application (e.g. in case it's hung).
+
+See the description of ConfigHotKey for the format of the value.
+
+**Default**: `ctrl+alt+end`
 
 ***
 
@@ -479,6 +792,19 @@ Changing this setting may fix stuttering and performance issues in some games wh
 
 ***
 
+### VertexBufferMemoryType
+
+Overrides the memory type used for vertex buffers. System memory may be faster because it allows instant CPU access.
+
+**Possible values**:
+- `app`: Allow the application to specify the memory type.
+- `sysmem`: Use system memory for all vertex buffers.
+- `vidmem`: Use video memory for all vertex buffers.
+
+**Default**: `sysmem`
+
+***
+
 ### VSync
 
 Controls whether the application must wait for the previous page flip to finish before updating the primary surface again. This can be used for limiting the frame rate to the refresh rate (or a fraction of it) for fullscreen applications that use page flipping.
@@ -487,7 +813,7 @@ Note that DDrawCompat always uses V-Sync for presentation to the display itself,
 
 **Possible values**:
 - `app`: Use the application settings.
-- `on`(1..16): Wait for the previous page flip to finish before allowing the primary surface to be updated again. The parameter specifies the number of vertical blank invervals to wait for.
+- `on`(_Interval_: 1..16 | 1): Wait for the previous page flip to finish before allowing the primary surface to be updated again. The parameter specifies the number of vertical blank invervals to wait for.
 - `off`: Don't wait for the previous page flip to finish.
 
 **Default**: `app`
@@ -498,14 +824,14 @@ Note that DDrawCompat always uses V-Sync for presentation to the display itself,
 
 Allows overriding the Windows version information reported to the application. Some applications may work differently or refuse to run at all if they detect specific Windows versions.
 
-The parameter value specifies an optional Service Pack number. 0 means no Service Pack, which is the default in all cases.
+The parameter value specifies an optional Service Pack number. 0 means no Service Pack.
 
 **Possible values**:
 - `off`: Do not override the Windows version information.
-- `95`(0..5): Use Windows 95 version information.
-- `nt4`(0..5): Use Windows NT 4.0 version information.
-- `98`(0..5): Use Windows 98 version information.
-- `2000`(0..5): Use Windows 2000 version information.
-- `xp`(0..5): Use Windows XP version information.
+- `95`(_SP_: 0..5 | 0): Use Windows 95 version information.
+- `nt4`(_SP_: 0..5 | 0): Use Windows NT 4.0 version information.
+- `98`(_SP_: 0..5 | 0): Use Windows 98 version information.
+- `2000`(_SP_: 0..5 | 0): Use Windows 2000 version information.
+- `xp`(_SP_: 0..5 | 0): Use Windows XP version information.
 
 **Default**: `off`
