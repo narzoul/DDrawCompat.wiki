@@ -293,8 +293,8 @@ Overrides the display aspect ratio when DisplayResolution is not set to `app`.
 Specifies the scaling filter to use when the internal display resolution set by the application doesn't match the resolution forced by the DisplayResolution setting.
 
 **Possible values**:
-- `point`: Use point filtering, i.e., simple pixel duplication/decimation.
-- `bilinear`(_Blur_: 0..100 | 0): Use bilinear filtering with the blur factor specified by the parameter. 0 is the least blurry, equivalent to [pixel mixing](https://entropymine.com/imageworsener/pixelmixing/). 100 is the blurriest, equivalent to the usual interpretation of bilinear filtering. The default parameter value is 0.
+- `point`: Use a box filter, which simply duplicates pixels for upscaling, and averages pixels for downscaling.
+- `bilinear`(_Blur_: 0..100 | 0): Use bilinear filtering with the blur factor specified by the parameter. 0 is the least blurry, equivalent to [pixel mixing](https://entropymine.com/imageworsener/pixelmixing/). 100 is the blurriest, equivalent to the usual interpretation of bilinear filtering.
 - `bicubic`(_Blur_: 0..100 | 0): Use a [Mitchell-Netravali filter](https://en.wikipedia.org/wiki/Mitchell%E2%80%93Netravali_filters) satisfying B + 2C = 1, with B = _Blur_ / 100.
 - `lanczos`(_Lobes_: 2..4 | 2): Use a [Lanczos filter](https://en.wikipedia.org/wiki/Lanczos_resampling) with the specified number of lobes on each side (for a total of 2 * _Lobes_ - 1 due to symmetry).
 - `spline`(_Lobes_: 2..4 | 2): Use a spline based filter as defined by [Panorama Tools](https://sourceforge.net/projects/panotools/). The _Lobes_ parameter selects between Spline16, Spline36 and Spline64. See also: http://avisynth.nl/index.php/Resize#Spline_based_resizers
