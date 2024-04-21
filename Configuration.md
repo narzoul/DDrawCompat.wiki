@@ -93,8 +93,8 @@ Unfortunately, many old applications didn't get this right, causing various disp
 May help in some cases where the application doesn't correctly restore its resources after alt-tabbing, usually resulting in missing objects or textures.
 
 **Possible values**:
-- `keepvidmem`: Prevent the application from losing video memory surfaces when minimizing from fullscreen mode.
-- `keepvidmemnp`: Same as `keepvidmem`, except the primary surface is lost.
+- `keepvidmem`(_KeepPrimary_: 0..1 | 1): Prevent the application from losing video memory surfaces when minimizing from fullscreen mode. The primary surface is kept only if the _KeepPrimary_ parameter is set to 1. Some applications expect the primary surface to be lost.
+- `noactivateapp`(_PassToApp_: 0..1 | 1): Do not notify DirectDraw about alt-tabbing. This keeps all video memory intact as with the `keepvidmem(1)` option, and also bypasses any other special handling done by DirectDraw. Only the fullscreen window is minimized. If the _PassToApp_ parameter is set to 0, the application is also not notified about alt-tabbing. This may have side effects, such as not pausing a game that normally auto-pauses when minimized, or continuing to play music/sounds in the background.
 - `off`
 
 **Default**: `off`
@@ -351,7 +351,6 @@ Using a DPI unaware mode can make windowed applications easier to see on high DP
 - The specified value will fail to be applied if the compatibility settings of the executable file also specify an override for high DPI scaling. Check the logs to see if the DpiAwareness override was applied successfully.
 - The DPI scaling override accessible from the Compatibility tab of the executable's Properties dialog may incorrectly show that no override is active. This can happen if multiple overrides have been added to the registry, e.g. when DirectDraw automatically adds the HIGHDPIAWARE flag to an executable which already had a different override added. (This automatic addition is blocked since DDrawCompat v0.5.0). To fix this, set any override in the dialog, apply the changes, then remove the override and apply the changes again. This should clear the conflicting flags from the registry.
 - Prior to Windows 10 v1607, DPI unaware borderless fullscreen applications may be scaled twice: once by DisplayFilter up to the virtualized (96 DPI) resolution, and a second time by Windows to the full display resolution. Exclusive fullscreen mode is scaled by DisplayFilter only.
-- The cursor cannot be accurately constrained in DPI unaware mode on high DPI displays. This is a bug in Windows. The cursor may leave the constrained area by 1 pixel, possibly allowing a fullscreen application to be minimized by clicking outside the fullscreen window area. Currently, DDrawCompat works around this issue by constraining the cursor by 1 more pixel than necessary, but this may break some features that rely on having the cursor at the very edge of the screen, such as edge-scrolling in some games. Also, the cursor may be "twitchy" while being moved near the edges of the screen, or while the configuration overlay is open.
 
 ***
 
@@ -466,6 +465,8 @@ The values ending with d8 or d10 are dithered using [ordered dithering](https://
 - `16d10`: Render at 10 bits per channel, then dither to 5:6:5 bits per channel.
 - `32`: Render at 8 bits per channel.
 - `32d10`: Render at 10 bits per channel, then dither to 8 bits per channel.
+
+**Default**: `32`
 
 ***
 
@@ -745,6 +746,19 @@ For details of the values starting with a capital letter, see: [D3DFORMAT](https
 - `all`: Allow all formats.
 
 **Default**: `all`
+
+***
+
+### SurfacePatches
+
+Allows adding safety buffers to the top or bottom of video memory surfaces while they are accessed by the CPU. This can fix some applications that erroneously read or write past the beginning or end of the surface memory.
+
+**Possible values**:
+- `top:N`: Add _N_ extra rows of pixels to the top of each surface memory.
+- `bottom:N`: Add _N_ extra rows of pixels to the bottom of each surface memory.
+- `none`: No patches are applied.
+
+**Default**: `none`
 
 ***
 
