@@ -142,7 +142,7 @@ Overrides the method used for texture color keying.
 - `native`: Use the GPU driver's native method. Currently, D3D9On12 does not support texture color keying natively.
 - `alphatest`(_AlphaRef_: 1..255 | 1): Convert color keyed textures to an ARGB format, and perform alpha testing on the alpha value after texture filtering. Discard the pixel if the alpha value is less than _AlphaRef_.
 
-**Default**: `off`
+**Default**: `auto`
 
 ***
 
