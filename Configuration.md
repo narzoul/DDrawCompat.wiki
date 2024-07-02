@@ -413,6 +413,19 @@ Allows choosing the presentation mode for fullscreen applications.
 
 ***
 
+### GdiStretchBltMode
+
+Allows overriding the bitmap stretching mode used by GDI. Refer to the [https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setstretchbltmode](SetStretchBltMode) Windows API documentation for details.
+
+**Possible values**:
+- `app`: Allow the application to set the stretching mode.
+- `coloroncolor`: Replace the HALFTONE stretching mode with COLORONCOLOR, i.e. simple pixel duplication/decimation. This emulates Windows 95/98 behavior, as HALFTONE was not supported on those systems.
+- `halftone`: Replace COLORONCOLOR with the HALFTONE stretching mode. This is slower and may introduce graphical artifacts in some cases.
+
+**Default**: `app`
+
+***
+
 ### LogLevel
 
 Allows overriding the verbosity of DDrawCompat's logs.
@@ -646,7 +659,7 @@ The "events" referenced above are:
 - blit: A subrectangle of the currently displayed frame is updated.
 - lock: The currently displayed frame is locked for direct CPU writes.
 
-**Default**: `label, presentrate, fliprate, blitcount, lockcount, ddiusage`
+**Default**: `label, presentrate, fliprate, blitcount, lockcount`
 
 ***
 
@@ -816,6 +829,24 @@ Overrides the memory type used for vertex buffers. System memory may be faster b
 - `vidmem`: Use video memory for all vertex buffers.
 
 **Default**: `sysmem`
+
+***
+
+### VertexFixup
+
+Specifies whether DDrawCompat uses the CPU or the GPU to apply various vertex fixups in case of software vertex processing. Using the GPU is faster, but slightly less accurate, which may cause minor 3D graphical artifacts in rare cases.
+
+Such vertex fixups are done in the following situations:
+- When using the AlternatePixelCenter=on setting
+- When using the ResolutionScale setting to upscale rendering
+- When using the SpriteTexCoord=round setting
+- Fixing invalid Z and RHW coordinates to avoid graphical artifacts
+
+**Possible values**:
+- `cpu`: Use the CPU for vertex modifications. Does not work on video memory vertex buffers, so it should be used with VertexBufferMemoryType=sysmem.
+- `gpu`: Use the GPU for vertex modifications.
+
+**Default**: `gpu`
 
 ***
 
