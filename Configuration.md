@@ -415,7 +415,7 @@ Allows choosing the presentation mode for fullscreen applications.
 
 ### GdiStretchBltMode
 
-Allows overriding the bitmap stretching mode used by GDI. Refer to the [https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setstretchbltmode](SetStretchBltMode) Windows API documentation for details.
+Allows overriding the bitmap stretching mode used by GDI. Refer to the [SetStretchBltMode](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setstretchbltmode) Windows API documentation for details.
 
 **Possible values**:
 - `app`: Allow the application to set the stretching mode.
