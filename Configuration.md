@@ -139,7 +139,7 @@ Overrides the method used for texture color keying.
 **Possible values**:
 - `auto`: Use `native` if supported by the GPU driver, otherwise use `alphatest(1)`.
 - `none`: Disable texture color keying. Mainly useful for debugging purposes.
-- `native`: Use the GPU driver's native method. Currently, D3D9On12 does not support texture color keying natively.
+- `native`: Use the GPU driver's native method. Currently, D3D9On12 and Intel's new native driver (igd9trinity32.dll) don't support texture color keying natively.
 - `alphatest`(_AlphaRef_: 1..255 | 1): Convert color keyed textures to an ARGB format, and perform alpha testing on the alpha value after texture filtering. Discard the pixel if the alpha value is less than _AlphaRef_.
 
 **Default**: `auto`
@@ -380,8 +380,9 @@ Requires Windows 10 or newer, and a GPU that supports DirectX 12.
 This setting does the same thing as my standalone project with the same name ([ForceD3D9On12](https://github.com/narzoul/ForceD3D9On12)), but also applies all fixes and enhancements of DDrawCompat.
 
 **Possible values**:
-- `on`
-- `off`
+- `on`: Use D3D9On12.
+- `off`: Use the system default driver, which can be either a native driver or D3D9On12.
+- `forceoff`: Use the native driver if possible, even if the system default is D3D9On12. This setting is only meaningful for 12th Gen and newer Intel GPUs using some older driver versions. Recent drivers use the native driver by default and have fewer issues, so a driver update is recommended instead of using this option.
 
 **Default**: `off`
 
@@ -646,15 +647,16 @@ Specifies the rows to display in the stats overlay.
 
 **Possible values**:
 - `label`: Add a row with the names of the columns.
-- `presentcount`, `flipcount`, `blitcount`, `lockcount`: Number of present/flip/blit/lock events.
-- `presenttime`, `fliptime`, `blittime`, `locktime`: Milliseconds between present/flip/blit/lock events.
-- `presentrate`, `fliprate`, `blitrate`, `lockrate`: 1000 divided by the corresponding time stat above (after aggregation).
+- `vblankcount`, `presentcount`, `flipcount`, `blitcount`, `lockcount`: Number of vblank/present/flip/blit/lock events.
+- `vblanktime`, `presenttime`, `fliptime`, `blittime`, `locktime`: Milliseconds between vblank/present/flip/blit/lock events.
+- `vblankrate`, `presentrate`, `fliprate`, `blitrate`, `lockrate`: 1000 divided by the corresponding time stat above (after aggregation).
 - `ddiusage`: Percentage of CPU time spent in the user mode DDI (display driver interface).
 - `gdiobjects`: Number of GDI object handles in use. May be used for detecting GDI resource leaks. Bad things happen if this gets close to ~10000.
 - `debug`: Information useful for debugging (total number of present events, stat updates, and a timestamp). Columns are ignored.
 
 The "events" referenced above are:
-- present: A new frame is displayed.
+- vblank: The display entered the vertical blanking interval. Useful as an indicator of the display refresh rate.
+- present: A new frame is queued up for display at the next vertical blanking interval.
 - flip: A full frame is ready to be displayed.
 - blit: A subrectangle of the currently displayed frame is updated.
 - lock: The currently displayed frame is locked for direct CPU writes.
@@ -850,16 +852,30 @@ Such vertex fixups are done in the following situations:
 
 ***
 
+### ViewportEdgeFix
+
+Allows fixing oddly colored lines along the bottom or right edges of any Direct3D rendered scene that uses software vertex processing. This issue happens if an application clips the vertex coordinates in a way that the scene doesn't fully cover the last row or column of pixels, and can be more apparent when using resolution scaling or antialiasing.
+If similar lines occur at the top or left edges instead, then try changing the AlternatePixelCenter setting first.
+
+**Possible values**:
+- `off`: Don't apply any correction.
+- `scale`(_Gap_: 1..100 | 50): Slightly scale the scene so that the last pixel row and column become fully covered. The _Gap_ parameter indicates the percentage of the last pixel that needs to be covered. Sprites detected by the SpriteDetection setting are not scaled.
+
+**Default**: `off`
+
+***
+
 ### VSync
 
-Controls whether the application must wait for the previous page flip to finish before updating the primary surface again. This can be used for limiting the frame rate to the refresh rate (or a fraction of it) for fullscreen applications that use page flipping.
+Controls whether the application must wait for a page flip to finish before updating the primary surface again. This can be used for limiting the frame rate to the refresh rate (or a fraction of it) for fullscreen applications that use page flipping.
 
 Note that DDrawCompat always uses V-Sync for presentation to the display itself, irrespective of this setting. If VSync is set to `off`, some frames will be discarded when the frame rate is higher than the refresh rate.
 
 **Possible values**:
-- `app`: Use the application settings.
-- `on`(_Interval_: 1..16 | 1): Wait for the previous page flip to finish before allowing the primary surface to be updated again. The parameter specifies the number of vertical blank invervals to wait for.
-- `off`: Don't wait for the previous page flip to finish.
+- `app`: Use the application settings (on or off).
+- `on`(_Interval_: 1..16 | 1): After a page flip, delay any rendering requests for the new and the previous display surfaces until the specified number of vertical blanking intervals occur. When an application uses double buffering, this has a similar effect as the FpsLimiter=flipstart setting, with the limit set to the display refresh rate divided by _Interval_.
+- `wait`(_Interval_: 1..16 | 1): After a page flip, wait for the specified number of vertical blanking intervals to occur before starting the rendering of the next frame. This has the same effect as the FpsLimiter=flipend setting, with the limit set to the display refresh rate divided by _Interval_.
+- `off`: Allow unrestricted rendering without any delays.
 
 **Default**: `app`
 
