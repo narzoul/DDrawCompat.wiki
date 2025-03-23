@@ -801,6 +801,7 @@ Specifies the list of supported display refresh rates that can be enumerated and
 
 **Possible values**:
 - `native`: Allow all natively supported refresh rates.
+- `desktop`: Allow the desktop's configured refresh rate.
 - _RefreshRate_: Allow the specified integer _RefreshRate_ value in Hz, e.g. `60` or `144`. When using the `DisplayResolution=app` setting, the specified refresh rate must be supported at the resolution selected by the application. Otherwise, the specified refresh rate must be supported at the resolution selected by the DisplayResolution setting.
 
 **Default**: `native`
