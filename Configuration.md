@@ -442,7 +442,8 @@ Allows choosing the presentation mode for fullscreen applications.
 
 **Possible values**:
 - `borderless`: Use a borderless window that covers the entire screen. Likely has better support for screen recording and faster alt-tabbing. Requires Windows 8 or newer.
-- `exclusive`(_VSync_: 0..1 | 1): Enable exclusive fullscreen mode. Not supported when using D3D9On12. May cause crashes when NVIDIA G-Sync is enabled. Setting _VSync_ to 0 enables unrestricted presentation rate for minimal input latency, but may introduce screen tearing artifacts. Note that VSync may still be forced on by graphics driver settings, which may lead to unpredictable behavior when the VSync parameter is set to 0.
+- `exclusive`(_VSync_: 0..1 | 1): Enable exclusive fullscreen mode. Not supported when using D3D9On12. To avoid crashes when NVIDIA G-Sync is enabled, set "Preferred refresh rate" to "Application-controlled" in NVIDIA Control Panel's "Manage 3D Settings" page.  
+Setting the _VSync_ parameter to 0 enables unrestricted presentation rate for minimal input latency, but may introduce screen tearing artifacts. Note that VSync may still be forced on by graphics driver settings, which may lead to unpredictable behavior when the VSync parameter is set to 0.
 
 **Default**: `borderless`
 
