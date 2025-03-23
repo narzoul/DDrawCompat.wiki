@@ -58,19 +58,12 @@ The "Close" button or the "X" button closes the overlay. All changes are kept wh
 
 ## Settings
 
-The following section shows the available setting names, descriptions, possible values and default values. If a possible value allows a parameter to be specified, then the name of the parameter, the permitted range of its values and its default value is shown respectively as (_Name_: min..max | default).
+The following section shows the available setting names, descriptions, possible values and default values. If a possible value allows a parameter to be specified, then the name of the parameter, the permitted range of its values and its default value are shown respectively as (_Name_: min..max | default).
 
-***
+For example, consider the following specification:
+- `scale`(_Gap_: 1..100 | 50)
 
-### AlignSysMemSurfaces
-
-Aligns most system memory surfaces on a 32-byte boundary, which can improve performance when copying the surface between system and video memory. This option can be disabled mainly because some ancient drivers are known to be buggy and suffer a massive performance hit instead.
-
-**Possible values**:
-- `on`
-- `off`
-
-**Default**: `on`
+This means that the parameter value must be an integer between 1 and 100 (inclusive), and if not specified (or specified incorrectly), it will default to 50. Therefore, `scale(1)` and `scale(100)` are valid values, but `scale(0)` and `scale(101)` are not, and would be interpreted as `scale(50)` instead, just like a plain `scale` setting without parentheses would be. The name of the parameter is _Gap_ in this case, but this is not important, as it is only used as a label in the configuration overlay.
 
 ***
 
@@ -81,8 +74,9 @@ Direct3D 9 and older versions have the (0, 0) pixel coordinate at the center of 
 Unfortunately, many old applications didn't get this right, causing various display glitches, such as horizontal or vertical lines around sprite edges or at the edges of the screen, or hard to read text. Resolution scaling, antialiasing and texture filtering overrides can make this issue worse. Enabling this setting may correct some of these glitches.
 
 **Possible values**:
-- `on`
-- `off`
+- `on`: Offset vertex coordinates by -0.5 pixels along both axes.
+- `off`: Don't offset vertex coordinates.
+- `custom`(_Offset_: -100..100 | -50): Offset vertex coordinates by _Offset_/100 pixels along both axes.
 
 **Default**: `off`
 
@@ -132,17 +126,44 @@ Specifies the scaling filter to be used by DirectDraw when stretching or shrinki
 
 ***
 
+### CapsPatches
+
+Specifies a list of modifications to apply to the DirectDraw and Direct3D capabilities that are exposed to the application. This doesn't change the actual hardware capabilities, but can fix bugs in games that don't handle some capabilities correctly. In case of Direct3D, the modifications are only applied to the hardware-accelerated device types (HAL and T&L HAL).
+
+**Possible values**:
+- `none`: Don't apply any modifications.
+- <_Struct_>`.`<_FieldId_><_Operator_><_Value_>: Apply the given _Operator_ (set: `=`, bitwise AND: `&=`, bitwise OR: `|=`) to the given _FieldId_ of the given _Struct_ (`DDCAPS`, `D3DDEVICEDESC` or `D3DDEVICEDESC7`). _FieldId_ must specify a valid numeric field in the given _Struct_, using C/C++ notation. Array indexing is supported. _Value_ is an unsigned integer, which can be specified in hexadecimal format by prefixing with `0x`. Whitespace must no be used anywhere, including around the _Operator_. For example, `D3DDEVICEDESC7.dpcTriCaps.dwTextureCaps|=0x2` adds the `D3DPTEXTURECAPS_POW2` flag to the Direct3D 7 triangle texturing capabilities.
+
+**Default**: `none`
+
+***
+
 ### ColorKeyMethod
 
 Overrides the method used for texture color keying.
 
 **Possible values**:
-- `auto`: Use `native` if supported by the GPU driver, otherwise use `alphatest(1)`.
 - `none`: Disable texture color keying. Mainly useful for debugging purposes.
-- `native`: Use the GPU driver's native method. Currently, D3D9On12 and Intel's new native driver (igd9trinity32.dll) don't support texture color keying natively.
+- `native`: Use the GPU driver's native method. Note that modern drivers generally have buggy and inconsistent implementations, so this setting is not recommended anymore.
 - `alphatest`(_AlphaRef_: 1..255 | 1): Convert color keyed textures to an ARGB format, and perform alpha testing on the alpha value after texture filtering. Discard the pixel if the alpha value is less than _AlphaRef_.
 
-**Default**: `auto`
+**Default**: `alphatest(1)`
+
+***
+
+### CompatFixes
+
+Specifies a list of miscellaneous compatibility fixes.
+
+**Possible values**:
+- `none`: Don't apply any of these fixes.
+- `nodwmflush`: Disable the use of the `DwmFlush` function for vertical synchronization in borderless fullscreen and windowed modes.
+- `nohalftone`: Disable the use of the `HALFTONE` GDI bitmap stretching mode, as it was not available on Windows 95/98, and may cause graphical glitches in some cases.
+- `nosyslock`: Apply the `DDLOCK_NOSYSLOCK` flag to all DirectDraw surface locks, which allows DirectDraw to be used by other threads while a thread keeps a video memory surface locked.
+- `nowindowborders`: Remove window borders that are sometimes unintentionally displayed in fullscreen games, and can also cause mouse clicks or window contents to be offset, even if the borders are not actually visible.
+- `unalignedsurfaces`: Force suboptimal alignment for system memory surfaces, which can fix performance issues on some old, buggy GPU drivers.
+
+**Default**: `none`
 
 ***
 
@@ -268,7 +289,8 @@ Color depth to emulate when the application is in windowed mode. Useful for some
 Display resolution to set or emulate when the application is in windowed mode. Useful for some applications that require a specific resolution to be set prior to startup.
 
 **Possible values**:
-- `desktop`: Use the current desktop resolution.
+- `desktop`: Use the system's configured desktop resolution.
+- `initial`: Use the current desktop resolution at the time when DDrawCompat is loaded, which may be different from the configured desktop resolution if a temporary mode change is in effect (e.g. due to a Windows compatibility setting).
 - _W_`x`_H_: Use the resolution specified by the integers _W_ (width) and _H_ (height), e.g. `1920x1080`. If DisplayResolution is set to `app`, then the specified value must be supported by the display. Otherwise, the resolution is only emulated, and any resolution specified by the SupportedResolutions setting is allowed.
 
 **Default**: `desktop`
@@ -354,6 +376,18 @@ Using a DPI unaware mode can make windowed applications easier to see on high DP
 
 ***
 
+### EnableDDrawCompat
+
+Enables or disables the use of DDrawCompat for the current process. This can be useful for selectively applying DDrawCompat only to specific executable files in the current directory, by using Process configuration files (option 4 in the list at the top of this page). Note that DDrawCompat will still be loaded even if disabled, but it won't install any hooks and won't apply any of its own configurations or compatibility fixes. All DirectDraw requests will be forwarded to the system ddraw.dll, without any modifications.
+
+**Possible values**:
+- `off`: Disable DDrawCompat.
+- `on`: Enable DDrawCompat.
+
+**Default**: `on`
+
+***
+
 ### FontAntialiasing
 
 Allows enabling or disabling font antialiasing. Some applications render text incorrectly when font antialiasing is enabled.
@@ -408,22 +442,9 @@ Allows choosing the presentation mode for fullscreen applications.
 
 **Possible values**:
 - `borderless`: Use a borderless window that covers the entire screen. Likely has better support for screen recording and faster alt-tabbing. Requires Windows 8 or newer.
-- `exclusive`: Enable exclusive fullscreen mode. Known to cause crashes when NVIDIA G-Sync is enabled.
+- `exclusive`(_VSync_: 0..1 | 1): Enable exclusive fullscreen mode. Not supported when using D3D9On12. May cause crashes when NVIDIA G-Sync is enabled. Setting _VSync_ to 0 enables unrestricted presentation rate for minimal input latency, but may introduce screen tearing artifacts. Note that VSync may still be forced on by graphics driver settings, which may lead to unpredictable behavior when the VSync parameter is set to 0.
 
 **Default**: `borderless`
-
-***
-
-### GdiStretchBltMode
-
-Allows overriding the bitmap stretching mode used by GDI. Refer to the [SetStretchBltMode](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setstretchbltmode) Windows API documentation for details.
-
-**Possible values**:
-- `app`: Allow the application to set the stretching mode.
-- `coloroncolor`: Replace the HALFTONE stretching mode with COLORONCOLOR, i.e. simple pixel duplication/decimation. This emulates Windows 95/98 behavior, as HALFTONE was not supported on those systems.
-- `halftone`: Replace COLORONCOLOR with the HALFTONE stretching mode. This is slower and may introduce graphical artifacts in some cases.
-
-**Default**: `app`
 
 ***
 
@@ -435,8 +456,37 @@ Allows overriding the verbosity of DDrawCompat's logs.
 - `none`: Disable logging. No new log files will be created, but existing log files are not removed.
 - `info`: Enable informative and error logs only.
 - `debug`: Enable low level debug logs. May consume a lot of disk space and negatively affects performance.
+- `trace`: Enable even more detailed debug logs. Contains additional information, such as vertex data and execute buffer contents.
 
 **Default**: `info` for Release builds, `debug` for Debug builds
+
+***
+
+### MousePollingRate
+
+Allows limiting the rate of mouse movement events visible to the application while in fullscreen mode. This can fix some issues with games that can't handle high polling rate mice. Note that this uses a low level mouse hook to emulate a lower polling rate, and doesn't physically change the polling rate of the mouse. It also cannot increase the current physical polling rate of the mouse.
+
+**Possible values**:
+- `native`: Use the native mouse polling rate.
+- `125`: Limit mouse movement rate to 125 Hz.
+- `250`: Limit mouse movement rate to 250 Hz.
+- `500`: Limit mouse movement rate to 500 Hz.
+- `1000`: Limit mouse movement rate to 1000 Hz.
+
+**Default**: `native`
+
+***
+
+### MouseSensitivity
+
+Modifies the sensitivity (movement speed) of the mouse while in fullscreen mode. Note that this uses a low level mouse hook to emulate a different sensitivity, and doesn't physically change the sensitivity of the mouse.
+
+**Possible values**:
+- `native`: Use the default mouse sensitivity provided by Windows and the mouse driver.
+- `desktop`(_Scale_: 10..400 | 100): Try to match the sensitivity of the Windows desktop, with an additional scaling multiplier specified by the _Scale_ parameter, given as a percentage (100 = no additional scaling).
+- `noaccel`(_Scale_: 10..400 | 100): Similar to the `desktop` setting, but with the "Enhance pointer precision" (mouse acceleration) setting of Windows effectively ignored, as if it was disabled.
+
+**Default**: `desktop(100)`
 
 ***
 
@@ -452,15 +502,17 @@ Enables emulation of palettized textures, which is not supported natively by mod
 
 ***
 
-### RemoveBorders
+### PresentDelay
 
-Removes window borders, which are sometimes unintentionally displayed in fullscreen games, and can also cause mouse clicks or window contents to be offset.
+Allows tuning the maximum number of milliseconds by which presenting a frame on the screen can be delayed. The specified value is a maximum delay only, as DDrawCompat automatically stops the delay when the application reads from any Windows message queue (via `GetMessage` or `PeekMessage`). This delay helps in mitigating issues such as flickering mouse cursor or other graphical elements, since many old games render frames in multiple partial screen updates, and the partial results can become visible if presented at the wrong time. However, in some cases this delay might just unnecessarily increase input lag.
+
+Note that presentation timing is also limited by VSync, which can only be bypassed using the `FullscreenMode=exclusive(0)` setting, but this can lead to screen tearing artifacts.
 
 **Possible values**:
-- `on`: Remove window borders.
-- `off`: Don't remove window borders.
+- `off`: Don't delay frames at all.
+- `on`(_MaxDelay_: 1..50 | 10): Set the maximum frame delay to _MaxDelay_ milliseconds.
 
-**Default**: `off`
+**Default**: `on(10)`
 
 ***
 
@@ -517,7 +569,7 @@ This setting is meant to fix some visual glitches with resolution scaling, e.g. 
 
 ### SoftwareDevice
 
-Allows overriding the device type used by Direct3D for software rendering. Hardware-accelerated device types (HAL and TnLHal) are not affected.
+Allows overriding the device type used by Direct3D for software rendering. Hardware-accelerated device types (HAL and T&L HAL) are not affected.
 
 Check the "Using Direct3D device type:" info logs to find out which device type is used natively by an application.
 
@@ -530,6 +582,20 @@ The default setting replaces the Ramp device with the RGB device, since the Ramp
 - `rgb`: Replace software devices with the RGB device.
 
 **Default**: `rgb`
+
+***
+
+### SpriteAltPixelCenter
+
+Allows using a different AlternatePixelCenter setting for sprites detected by the SpriteDetection setting.
+
+**Possible values**:
+- `apc`: Use the main AlternatePixelCenter setting for sprites also.
+- `on`: Offset sprite vertex coordinates by -0.5 pixels along both axes.
+- `off`: Don't offset sprite vertex coordinates.
+- `custom`(_Offset_: -100..100 | -50): Offset sprite vertex coordinates by _Offset_/100 pixels along both axes.
+
+**Default**: `apc`
 
 ***
 
@@ -712,6 +778,35 @@ For details of the values starting with a capital letter, see: [D3DFORMAT - Buff
 
 ***
 
+### SupportedDevices
+
+Specifies the list of Direct3D device types that can be enumerated and used by the application. May be useful to force an application to choose a different device type than it would normally prefer.
+
+**Possible values**:
+- `all`: Allow all device types.
+- `mmx`: Allow the MMX device.
+- `ramp`: Allow the Ramp device.
+- `ref`: Allow the Reference device.
+- `rgb`: Allow the RGB device.
+- `hal`: Allow the HAL device.
+- `tnl`: Allow the T&L HAL device.
+
+**Default**: `all`
+
+***
+
+### SupportedRefreshRates
+
+Specifies the list of supported display refresh rates that can be enumerated and used by the application. This can be used as a workaround for applications that have buffer overflow bugs when too many display modes are enumerated, or to force an application to select a single specific refresh rate.
+
+**Possible values**:
+- `native`: Allow all natively supported refresh rates.
+- _RefreshRate_: Allow the specified integer _RefreshRate_ value in Hz, e.g. `60` or `144`. When using the `DisplayResolution=app` setting, the specified refresh rate must be supported at the resolution selected by the application. Otherwise, the specified refresh rate must be supported at the resolution selected by the DisplayResolution setting.
+
+**Default**: `native`
+
+***
+
 ### SupportedResolutions
 
 Overrides the list of supported resolutions. Affects both the resolutions reported to the application, as well as the resolutions it can set.
@@ -867,9 +962,9 @@ If similar lines occur at the top or left edges instead, then try changing the A
 
 ### VSync
 
-Controls whether the application must wait for a page flip to finish before updating the primary surface again. This can be used for limiting the frame rate to the refresh rate (or a fraction of it) for fullscreen applications that use page flipping.
+Controls whether the application must wait for a page flip to finish before updating the primary surface again. This can be used for limiting the frame rate to the refresh rate (or a fraction of it) for fullscreen applications that use page flipping. This setting has no effect on application that don't use page flipping.
 
-Note that DDrawCompat always uses V-Sync for presentation to the display itself, irrespective of this setting. If VSync is set to `off`, some frames will be discarded when the frame rate is higher than the refresh rate.
+Note that DDrawCompat uses VSync for presentation to the display itself, irrespective of this setting. This can be disabled by using the `FullscreenMode=exclusive(0)` setting. Otherwise, if VSync is set to `off`, some frames will be discarded when the frame rate is higher than the refresh rate.
 
 **Possible values**:
 - `app`: Use the application settings (on or off).
