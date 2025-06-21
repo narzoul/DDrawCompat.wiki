@@ -625,7 +625,7 @@ Overrides texture filtering for sprites detected by the SpriteDetection setting.
 **Possible values**:
 - `app`: Allow the application to specify the texture filtering.
 - `point`: Force point filtering on sprites.
-- `bilinear`: Force bilinear filtering on sprites.
+- `linear`: Force bilinear filtering on sprites.
 
 **Default**: `app`
 
