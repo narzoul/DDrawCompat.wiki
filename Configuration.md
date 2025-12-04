@@ -16,6 +16,9 @@ DDrawCompat supports configuration since v0.4.0 and loads the following list of 
 
 Configuration files are not created automatically, except for the overlay configuration, as detailed in the Overlay section below. Note that any files created by DDrawCompat (including the log file and the overlay configuration file) may be redirected to %LOCALAPPDATA%\\VirtualStore\\\<path-to-app\> if the application is running without elevated privileges and is installed under a protected Windows directory (e.g., under Program Files).
 
+A configuration file with all of the default settings can be found in the source tree at [Tools/DDrawCompat.ini](https://github.com/narzoul/DDrawCompat/blob/master/Tools/DDrawCompat.ini).  
+All settings in this file are commented out, so remember to remove the `#` at the beginning of lines that you modify.
+
 ## Format and semantics
 
 All files are in text format similar to the INI file format, but without sections.
