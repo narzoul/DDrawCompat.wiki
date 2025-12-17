@@ -469,6 +469,22 @@ Setting the _VSync_ parameter to 0 enables unrestricted presentation rate for mi
 
 ***
 
+### GdiInterops
+
+Specifies the amount of interworking between DirectDraw and GDI rendering. These options are needed for applications that mix DirectDraw and GDI content on the same surface, and are intended to help emulate the behavior of GDI before desktop composition was introduced in Windows Vista.
+
+**Possible values**:
+- `all`: Enable all of the below options.
+- `colors`: When querying the color depth of a GDI display device context, return the emulated display color depth instead of always 32 bits per pixel.
+- `desktop`: GDI content rendered directly to a screen/desktop GDI device context is redirected to the DirectDraw primary surface.
+- `dialogs`: GDI content rendered to dialog windows is redirected to the DirectDraw primary surface.
+- `windows`: GDI content rendered to non-dialog windows is redirected to the DirectDraw primary surface.
+- `themes`: Disable visual styles (themes) for windows. This is sometimes needed to display GDI window controls correctly when the `dialogs` or `windows` options are enabled.
+
+**Default**: `all`
+
+***
+
 ### LogLevel
 
 Allows overriding the verbosity of DDrawCompat's logs.
