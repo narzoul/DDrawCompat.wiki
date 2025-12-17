@@ -16,6 +16,8 @@ Note that this only affects the currently logged in Windows user account, so the
 
 If you want to remove this fix, download and execute the [Tools/UninstallDDrawCOMRedirection.reg](https://raw.githubusercontent.com/narzoul/DDrawCompat/master/Tools/UninstallDDrawCOMRedirection.reg) file instead (for each affected user account).
 
+Note that this fix doesn't seem to work for applications running with administrator privileges. Make sure that "Run this program as an administrator" is unchecked on the executable, and that it's not using a compatibility mode that automatically applies administrator privileges, i.e. "Run this program in compatibility mode for:" should not be set to Windows XP or older.
+
 ### Method 3: Rename the target executable file
 Simply rename the target executable file to something else, and use that to launch the game. This method can be useful for getting rid of some game-specific built-in Windows compatibility shims that force ddraw.dll to be loaded directly from the Windows system directory. (More specifically, any shim that causes AcSpecfc.dll to be loaded will result in this behavior.) A known example is Gangsters: Organized Crime.
 
