@@ -319,12 +319,29 @@ Specifies the scaling filter to use when the internal display resolution set by 
 
 **Possible values**:
 - `point`: Use a box filter, which simply duplicates pixels for upscaling, and averages pixels for downscaling.
+- `integer`: Same as point, but clamp the horizontal and vertical scale factor to an integer after applying the DisplayAspectRatio setting.
 - `bilinear`(_Blur_: 0..100 | 0): Use bilinear filtering with the blur factor specified by the parameter. 0 is the least blurry, equivalent to [pixel mixing](https://entropymine.com/imageworsener/pixelmixing/). 100 is the blurriest, equivalent to the usual interpretation of bilinear filtering.
 - `bicubic`(_Blur_: 0..100 | 0): Use a [Mitchell-Netravali filter](https://en.wikipedia.org/wiki/Mitchell%E2%80%93Netravali_filters) satisfying B + 2C = 1, with B = _Blur_ / 100.
 - `lanczos`(_Lobes_: 2..4 | 2): Use a [Lanczos filter](https://en.wikipedia.org/wiki/Lanczos_resampling) with the specified number of lobes on each side (for a total of 2 * _Lobes_ - 1 due to symmetry).
 - `spline`(_Lobes_: 2..4 | 2): Use a spline based filter as defined by [Panorama Tools](https://sourceforge.net/projects/panotools/). The _Lobes_ parameter selects between Spline16, Spline36 and Spline64. See also: http://avisynth.nl/index.php/Resize#Spline_based_resizers
+- _path-to-cgp_: Relative path to a .cgp file from the libretro [common-shaders](https://github.com/libretro/common-shaders) library. The path must be relative to the common-shaders-master subdirectory of any of the directories from which DDrawCompat loads configuration files, that is:  
+`%PROGRAMDATA%\DDrawCompat\common-shaders-master`, `%LOCALAPPDATA%\DDrawCompat\common-shaders-master` or `.\common-shaders-master`.  
+If the same relative path exists in multiple directories, the last one found on the above list is used.  
+See also the notes below.
 
 **Default**: `bilinear(0)`
+
+**Notes on libretro common-shaders support:**
+- To use the shader library, [download](https://github.com/libretro/common-shaders/archive/refs/heads/master.zip) its repository from GitHub, extract the zip file and move the extracted common-shaders-master directory to one of the directories from which DDrawCompat loads its configuration files.
+- The configuration overlay lists all found shaders from all supported directories in the DisplayFilter setting's combo box dropdown, and allows easy previewing and switching between them.
+- Shader parameters can be overwritten by appending `:param_name=value` to the path, e.g:  
+`DisplayFilter = crt\crt-lottes-halation.cgp:hardpix=-2.000:hardscan=-9.000:maskdark=0.600`.  
+It is recommended to use the Export feature of the configuration overlay for this, as it allows configuring and previewing all parameters by listing them below the DisplayFilter row. Note that not all shaders have parameters.
+- DDrawCompat uses an internal cg-to-HLSL shader converter before feeding the shader code to an HLSL compiler. The converter supports most, but not all shaders. Additionally, not all shaders support the required Shader Model 3 target. Therefore, some shaders are known to fail to compile or run, as indicated by an error status at the end of the DisplayFilter row in the configuration overlay. These failures are known issues that won't be fixed.
+- For shader compilation, d3dcompiler_47.dll is used if available (Windows 10+), but older versions of Windows will fall back to using d3dcompiler_43.dll instead. This can be much slower to compile and may produce bad results in some cases. These are known issues with the older compiler version that can't fixed.
+- Some shaders are known to compile without errors, but give poor results when used. In some cases the shaders themselves are buggy, or they require very specific input/output resolutions to work correctly. These issues won't be supported.
+- Most shaders are intended for upscaling rather than downscaling, therefore should not be used when the ResolutionScale setting is active, as this can increase the input resolution beyond the display resolution.
+- Shader compilation is cached next to the shader files with an added .dcc extension (e.g. shader.cg is cached in shader.cg.dcc). These .dcc files can be removed manually to free up disk space. The cache is automatically updated if the shaders change, if the compiler version changes or if a different DDrawCompat version is used that changes anything that affects the shader compilation.
 
 ***
 
@@ -866,11 +883,13 @@ For details of the values starting with a capital letter, see: [D3DFORMAT](https
 
 ### SurfacePatches
 
-Allows adding safety buffers to the top or bottom of video memory surfaces while they are accessed by the CPU. This can fix some applications that erroneously read or write past the beginning or end of the surface memory.
+Allows adding safety buffers to the top or bottom of DirectDraw surfaces. This can fix some applications that erroneously read or write past the beginning or end of the surface memory while accessing it via the CPU.
 
 **Possible values**:
-- `top:N`: Add _N_ extra rows of pixels to the top of each surface memory.
-- `bottom:N`: Add _N_ extra rows of pixels to the bottom of each surface memory.
+- `top:N`: Add _N_ extra rows of pixels to the top of each surface memory (max 1000).
+- `top:N%` Add _N_% extra rows of pixels (rounded up) to the top of each surface memory (max 1000%).
+- `bottom:N`: Add _N_ extra rows of pixels to the bottom of each surface memory (max 1000).
+- `bottom:N%`: Add _N_% extra rows of pixels (rounded up) to the bottom of each surface memory (max 1000%).
 - `none`: No patches are applied.
 
 **Default**: `none`
