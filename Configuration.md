@@ -135,7 +135,7 @@ Specifies a list of modifications to apply to the DirectDraw and Direct3D capabi
 
 **Possible values**:
 - `none`: Don't apply any modifications.
-- <_Struct_>`.`<_FieldId_><_Operator_><_Value_>: Apply the given _Operator_ (set: `=`, bitwise AND: `&=`, bitwise OR: `|=`) to the given _FieldId_ of the given _Struct_ (`DDCAPS`, `D3DDEVICEDESC` or `D3DDEVICEDESC7`). _FieldId_ must specify a valid numeric field in the given _Struct_, using C/C++ notation. Array indexing is supported. _Value_ is an unsigned integer, which can be specified in hexadecimal format by prefixing with `0x`. Whitespace must no be used anywhere, including around the _Operator_. For example, `D3DDEVICEDESC7.dpcTriCaps.dwTextureCaps|=0x2` adds the `D3DPTEXTURECAPS_POW2` flag to the Direct3D 7 triangle texturing capabilities.
+- <_Struct_>`.`<_FieldId_><_Operator_><_Value_>: Apply the given _Operator_ (set: `=`, bitwise AND: `&=`, bitwise AND with negated value: `&=~`, bitwise OR: `|=`) to the given _FieldId_ of the given _Struct_ (`DDCAPS`, `D3DDEVICEDESC` or `D3DDEVICEDESC7`). _FieldId_ must specify a valid numeric field in the given _Struct_, using C/C++ notation. Array indexing is supported. _Value_ is an unsigned integer, which can be specified in hexadecimal format by prefixing with `0x`. Whitespace must no be used anywhere, including around the _Operator_. For example, `D3DDEVICEDESC7.dpcTriCaps.dwTextureCaps|=0x2` adds the `D3DPTEXTURECAPS_POW2` flag to the Direct3D 7 triangle texturing capabilities.
 
 **Default**: `none`
 
@@ -160,10 +160,14 @@ Specifies a list of miscellaneous compatibility fixes.
 
 **Possible values**:
 - `none`: Don't apply any of these fixes.
+- `forcevidmem`: Force all surfaces to be created in video memory. This can fix resolution scaling or performance issues in some cases, but can also cause various issues.
+- `nodepthblt`: Return an error if the application tries to copy depth buffers to/from video memory. This may force the application to avoid copying depth buffers.
+- `nodepthlock`: Return an error if the application tries to lock a video memory depth buffer for CPU access. This may force the application to avoid accessing depth buffers via the CPU.
 - `nodwmflush`: Disable the use of the `DwmFlush` function for vertical synchronization in borderless fullscreen and windowed modes.
 - `nohalftone`: Disable the use of the `HALFTONE` GDI bitmap stretching mode, as it was not available on Windows 95/98, and may cause graphical glitches in some cases.
 - `nosyslock`: Apply the `DDLOCK_NOSYSLOCK` flag to all DirectDraw surface locks, which allows DirectDraw to be used by other threads while a thread keeps a video memory surface locked.
 - `nowindowborders`: Remove window borders that are sometimes unintentionally displayed in fullscreen games, and can also cause mouse clicks or window contents to be offset, even if the borders are not actually visible.
+- `singlemonitor`: Force the application to detect and use only the primary monitor. This can fix some games that launch on the wrong monitor in fullscreen mode or can't play videos on multi-monitor systems.
 - `unalignedsurfaces`: Force suboptimal alignment for system memory surfaces, which can fix performance issues on some old, buggy GPU drivers.
 
 **Default**: `none`
@@ -799,14 +803,11 @@ For details of the values starting with a capital letter, see: [D3DFORMAT - Buff
 
 **Possible values**:
 - `D32`
-- `D15S1`
 - `D24S8`
 - `D24X8`
 - `D16`
-- `S1D15`
 - `S8D24`
 - `X8D24`
-- `15`: Allow `D15S1` and `S1D15`.
 - `16`: Allow `D16`.
 - `24`: Allow `D24S8`, `D24X8`, `S8D24` and `X8D24`.
 - `32`: Allow `D32`.
