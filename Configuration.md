@@ -179,7 +179,7 @@ Possible values include most of the VK_* constants specified on the [Virtual-Key
 VK_SHIFT, VK_CONTROL, VK_MENU and their left- and right-hand variants are considered modifier keys. A non-modifier key is always required, and can optionally be prefixed by one or more modifier keys, using plus (`+`) as a separator character. For example, `shift+menu+c` is a valid hotkey.
 `menu` can also be specified as `alt`, and `control` can also be specified as `ctrl`.
 
-Set to `none` or an empty value to disable the hotkey.
+Set to `none` to disable the hotkey.
 
 **Default**: `shift+f11`
 
@@ -474,7 +474,8 @@ Setting the _VSync_ parameter to 0 enables unrestricted presentation rate for mi
 Specifies the amount of interworking between DirectDraw and GDI rendering. These options are needed for applications that mix DirectDraw and GDI content on the same surface, and are intended to help emulate the behavior of GDI before desktop composition was introduced in Windows Vista.
 
 **Possible values**:
-- `all`: Enable all of the below options.
+- `none`: Disable all options.
+- `all`: Enable all options.
 - `colors`: When querying the color depth of a GDI display device context, return the emulated display color depth instead of always 32 bits per pixel.
 - `desktop`: GDI content rendered directly to a screen/desktop GDI device context is redirected to the DirectDraw primary surface.
 - `dialogs`: GDI content rendered to dialog windows is redirected to the DirectDraw primary surface.
@@ -810,6 +811,7 @@ For details of the values starting with a capital letter, see: [D3DFORMAT - Buff
 - `24`: Allow `D24S8`, `D24X8`, `S8D24` and `X8D24`.
 - `32`: Allow `D32`.
 - `all`: Allow all formats.
+- `none`: Don't allow any format.
 
 **Default**: `all`
 
@@ -820,6 +822,7 @@ For details of the values starting with a capital letter, see: [D3DFORMAT - Buff
 Specifies the list of Direct3D device types that can be enumerated and used by the application. May be useful to force an application to choose a different device type than it would normally prefer.
 
 **Possible values**:
+- `none`: Don't allow any device type.
 - `all`: Allow all device types.
 - `mmx`: Allow the MMX device.
 - `ramp`: Allow the Ramp device.
