@@ -228,6 +228,8 @@ Specifies the list of logical CPU cores that the process can be scheduled on. Ma
 
 **Default**: `1`
 
+**Note**: Starting with v0.6.0, this setting does not apply to DDrawCompat's own threads and some safe system threads. Therefore, the process-level affinity will appear unrestricted (e.g. in Task Manager), but the affinity is still applied to individual threads.
+
 ***
 
 ### CpuAffinityRotation
