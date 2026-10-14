@@ -555,8 +555,9 @@ Note that presentation timing is also limited by VSync, which can only be bypass
 **Possible values**:
 - `off`: Don't delay frames at all.
 - `on`(_MaxDelay_: 1..50 | 10): Set the maximum frame delay to _MaxDelay_ milliseconds.
+- `auto`(_MaxDelay_: 1..50 | 10): Dynamically switch between _off_ and _on_ with _MaxDelay_ milliseconds. The delay is switched off if there were no partial screen updates in the past 0.5 second, and enabled again on the next partial screen update.
 
-**Default**: `on(10)`
+**Default**: `auto(10)`
 
 ***
 
@@ -653,7 +654,7 @@ Sprite detection only works with software vertex processing.
 
 **Possible values**:
 - `off`: Disable sprite detection.
-- `point`: Detect point filtered polygons with identical Z coordinates as sprites.
+- `point`(_ZConst_: 0..1 | 1): Detect point-filtered polygons as sprites. If the _ZConst_ parameter is 1, the Z coordinates must be identical.
 - `zconst`: Detect all polygons with identical Z coordinates as sprites.
 - `zmax`(_ZMax_: 0..100 | 0): Detect polygons with identical Z coordinates less than or equal to a certain threshold as sprites. The threshold is the parameter value divided by 100.
 
